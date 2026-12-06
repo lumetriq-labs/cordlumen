@@ -1,6 +1,6 @@
 import type { InferenceSession, Tensor } from "onnxruntime-web/wasm";
 import { log } from "./log";
-import type { Post } from "./measure";
+import { CENTER_H, POST_H, SPAN, type Post, type Project } from "./measure";
 import { resizeRegion } from "./resample";
 
 // MobileNetV3-small + heatmap head trained on real photos and Blender renders: heatmaps for left top, left base,
@@ -9,6 +9,11 @@ const MODEL_URL = `./models/post_kp.onnx?v=${__BUILD_ID__}`;
 // Stage 2: a square crop around each stage-1 point (side half the post length) gives top and base heatmaps at
 // stride 4; the channel for the crop's own point is used. Trained by custom/train2.py on crops.py crops (training scripts kept outside this repo).
 const REFINE_URL = `./models/post_refine.onnx?v=${__BUILD_ID__}`;
+// Net centre: a third model of the stage-2 kind (custom/crops_centre.py + train2.py, Blender renders only). Channel 0
+// marks where the top edge of the net's band meets the centre strap. It looks twice: a wide crop round the rule's
+// centre, then a close one round its first answer. Sides are fractions of Lc, the length a post would have there.
+const CENTRE_URL = `./models/net_centre.onnx?v=${__BUILD_ID__}`;
+const CENTRE_SIDES = [0.9, 0.5];
 const CROP = 192;
 const CROP_STRIDE = 4;
 const CROP_SIDE = 0.5;
@@ -27,6 +32,7 @@ export interface Detector {
   ort: Ort;
   session: InferenceSession;
   refine: InferenceSession;
+  centre: InferenceSession;
 }
 
 export interface Letterbox {
@@ -49,11 +55,11 @@ export async function loadDetector(): Promise<Detector> {
   // The plain WebAssembly build; the asyncify/JSEP builds reportedly grow memory on iOS Safari (microsoft/onnxruntime#26827).
   const prefix = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
   ort.env.wasm.wasmPaths = { mjs: `${prefix}ort-wasm-simd-threaded.mjs`, wasm: `${prefix}ort-wasm-simd-threaded.wasm` };
-  log("ポスト検出モデル読み込み開始", MODEL_URL, REFINE_URL);
+  log("モデル読み込み開始", MODEL_URL, REFINE_URL, CENTRE_URL);
   const open = (u: string) => ort.InferenceSession.create(u, { executionProviders: ["wasm"] });
-  const [session, refine] = await Promise.all([open(MODEL_URL), open(REFINE_URL)]);
-  log("ポスト検出モデル読み込み完了");
-  return { ort, session, refine };
+  const [session, refine, centre] = await Promise.all([open(MODEL_URL), open(REFINE_URL), open(CENTRE_URL)]);
+  log("モデル読み込み完了");
+  return { ort, session, refine, centre };
 }
 
 /** RGB bytes (w x h) into a CHW float canvas (cw x ch, starting at `offset`) with the top-left at (x, y). */
@@ -85,15 +91,19 @@ export interface CropBox {
   h: number;
 }
 
-/** Crop square for a point (as crops.py): centred on it, side CROP_SIDE x the post length, whole pixels. */
-export function cropBox(p: { x: number; y: number }, postLength: number): CropBox {
-  const side = Math.max(32, CROP_SIDE * postLength);
+/** A square of `side` px centred on a point, in whole pixels (as crops.py and crops_centre.py). */
+function squareBox(p: { x: number; y: number }, side: number): CropBox {
   const x0 = Math.round(p.x - side / 2);
   const y0 = Math.round(p.y - side / 2);
   return { x0, y0, w: Math.round(p.x - side / 2 + side) - x0, h: Math.round(p.y - side / 2 + side) - y0 };
 }
 
-/** Crops (grey outside the photo) for the four points, as one [4, 3, CROP, CROP] batch. */
+/** Crop square for a post point (as crops.py): centred on it, side CROP_SIDE x the post length. */
+export function cropBox(p: { x: number; y: number }, postLength: number): CropBox {
+  return squareBox(p, Math.max(32, CROP_SIDE * postLength));
+}
+
+/** Crops (grey outside the photo) for the given boxes, as one [n, 3, CROP, CROP] batch. */
 function cropInput(ort: Ort, image: ImageData, boxes: CropBox[]) {
   const n = CROP * CROP;
   const out = new Float32Array(boxes.length * 3 * n);
@@ -171,6 +181,27 @@ export async function refinePoints(det: Detector, image: ImageData, p: Pt[]): Pr
     const k = b.w / CROP;
     return { x: b.x0 + q!.x * k, y: b.y0 + q!.y * k };
   });
+}
+
+/**
+ * The point where the top edge of the net's band meets the centre strap, in image pixels, with the heatmap peak of
+ * the closer look. `toImg` is the net plane through the four post points (measure.ts).
+ */
+export async function findCentre(det: Detector, image: ImageData, toImg: Project): Promise<Peak> {
+  const [gx, gy] = toImg(SPAN / 2, 0);
+  const [tx, ty] = toImg(SPAN / 2, POST_H);
+  const lc = Math.hypot(tx - gx, ty - gy);
+  const [sx, sy] = toImg(SPAN / 2, CENTER_H);
+  let p: Peak = { x: sx, y: sy, score: 0 };
+  for (const side of CENTRE_SIDES) {
+    const b = squareBox(p, Math.max(32, side * lc));
+    const h = await run(det.centre, cropInput(det.ort, image, [b]));
+    const [, , hh, hw] = h.dims;
+    const [q] = decode(h.data, 1, hh!, hw!, CROP_STRIDE, [0]);
+    const k = b.w / CROP;
+    p = { x: b.x0 + q!.x * k, y: b.y0 + q!.y * k, score: q!.score };
+  }
+  return p;
 }
 
 export async function detectPosts(det: Detector, image: ImageData): Promise<Detection> {

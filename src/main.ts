@@ -206,8 +206,8 @@ async function run(file: Blob) {
     showTimings([
       ["実行環境", "WebAssembly（CPU）"],
       ["モデルの準備（初回のみ）", sec(loadMs)],
-      ["白帯の検出", sec(r.timings.band)],
       ["ポストの検出", sec(r.timings.posts)],
+      ["ネット中央の検出", sec(r.timings.centre)],
       ["判定の合計", sec(total)],
       ["写真のサイズ", `${image.width} × ${image.height}`],
       ...(r.ok ? ([["ポストの確信度", r.scores.map((s) => s.toFixed(2)).join(" / ")]] as [string, string][]) : []),
@@ -233,7 +233,7 @@ function showResult(ctx: CanvasRenderingContext2D, r: Result, s: number) {
   const v = verdict(r.center);
   drawGuide(ctx, r.toImg, v, { scale: s });
   drawPosts(ctx, r.posts, s);
-  drawMeasure(ctx, r.bandLine, r.centerPt, s);
+  drawMeasure(ctx, r.centerPt, s);
   const el = (tag: string, className: string, textContent: string) =>
     Object.assign(document.createElement(tag), { className, textContent });
   const diff = `${v.diff >= 0 ? "+" : ""}${(v.diff * 100).toFixed(1)} cm`;

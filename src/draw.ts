@@ -39,17 +39,9 @@ export function drawGuide(ctx: CanvasRenderingContext2D, toImg: Project, v: Verd
   ctx.restore();
 }
 
-/** Draw the detected band top edge and mark the centre point whose height is reported, in display pixels. */
-export function drawMeasure(ctx: CanvasRenderingContext2D, bandLine: Pt[], center: Pt, scale = 1) {
+/** Mark the centre point whose height is reported, in display pixels. */
+export function drawMeasure(ctx: CanvasRenderingContext2D, center: Pt, scale = 1) {
   ctx.save();
-  ctx.beginPath();
-  bandLine.forEach(({ x, y }, i) => (i ? ctx.lineTo(x * scale, y * scale) : ctx.moveTo(x * scale, y * scale)));
-  ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.lineWidth = 3.5;
-  ctx.stroke();
-  ctx.strokeStyle = "#ff40ff";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
   const [x, y] = [center.x * scale, center.y * scale];
   ctx.beginPath();
   ctx.moveTo(x - 12, y);

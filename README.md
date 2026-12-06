@@ -9,10 +9,10 @@ Pick a photo that shows the whole net, down to the base of both posts. Cordlumen
 ## How it works
 
 1. **Posts** — a small keypoint model (MobileNetV3-small with a heatmap head, trained on real photos and Blender renders) gives the top and base of each post from the photo letterboxed to 512×384. A second model then refines each point from a full-resolution crop around it (half the post length square, resized to 192×192).
-2. **Band** — between the posts, where the net can be, the top edge of the white band is found column by column (a step up in whiteness with net mesh below it) and fitted as two quadratics that meet at the centre strap and run out to the post tops, so a slack net is followed too.
-3. **Height** — the post tops (cord at 1.07 m) and bases (0 m), 12.80 m apart, define a homography of the net plane (ITF Rules of Tennis, Rule 1). The band's top edge at the plane's centre line gives the centre height.
+2. **Net centre** — a third model of the same kind (trained on Blender renders only) finds the point where the top edge of the white band meets the centre strap. It looks twice: a wide crop around where the centre should be from the post points, then a closer one around its first answer.
+3. **Height** — the post tops (cord at 1.07 m) and bases (0 m), 12.80 m apart, define a homography of the net plane (ITF Rules of Tennis, Rule 1). The centre point's height on that plane is the result.
 
-Everything runs on the device with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) on plain WebAssembly. The two models (about 4 MB and 1 MB) are served with the app. Photos are not sent anywhere.
+Everything runs on the device with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) on plain WebAssembly. The three models (about 4 MB, 1 MB and 1 MB) are served with the app. Photos are not sent anywhere.
 
 The earlier SlimSAM version is kept at the `slimsam` tag.
 

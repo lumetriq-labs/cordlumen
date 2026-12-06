@@ -53,15 +53,19 @@ export function homography(src: [number, number][], dst: [number, number][]): Pr
   };
 }
 
+/** The net plane through the four post points: metres on the plane (X along the net, Y up) <-> image pixels. */
+export function netPlane(left: Post, right: Post) {
+  const net: [number, number][] = [[0, 0], [0, POST_H], [SPAN, 0], [SPAN, POST_H]];
+  const img: [number, number][] = [[left.base.x, left.base.y], [left.top.x, left.top.y], [right.base.x, right.base.y], [right.top.x, right.top.y]];
+  return { toImg: homography(net, img), toNet: homography(img, net) };
+}
+
 /**
  * Net-plane height of the band top at the centre. `bandTop(u)` gives the band's top edge row at image column u.
  * The post tops are taken as the cord at POST_H.
  */
 export function measure(bandTop: (u: number) => number, left: Post, right: Post) {
-  const toImg = homography(
-    [[0, 0], [0, POST_H], [SPAN, 0], [SPAN, POST_H]],
-    [[left.base.x, left.base.y], [left.top.x, left.top.y], [right.base.x, right.base.y], [right.top.x, right.top.y]],
-  );
+  const { toImg } = netPlane(left, right);
   const heightAt = (X: number) => {
     let lo = 0.3;
     let hi = 1.4;

@@ -1,15 +1,17 @@
-import { detectPosts, type Detector } from "./keypoints";
+import { detectPosts, findCentre, type Detector } from "./keypoints";
 import { log } from "./log";
 import type { Pt } from "./band";
-import { measure, SPAN, type Post, type Project } from "./measure";
-import { findBand } from "./netband";
+import { netPlane, type Post, type Project } from "./measure";
 
 // Below this heatmap peak a point is treated as not found. Real net photos score >= 0.74 so far, a screenshot
 // without a net scored 0.0-0.59; provisional until more negatives are checked.
 const MIN_SCORE = 0.3;
+// The same for the net-centre model. On rendered evaluation scenes every right answer scored 0.89 or more and the
+// one scene whose centre was hidden behind a person 0.51 (2026-12-06); this is halfway between. Provisional.
+const MIN_CENTRE = 0.7;
 
 export interface Timings {
-  band: number;
+  centre: number;
   posts: number;
 }
 
@@ -20,10 +22,10 @@ export type Result =
       toImg: Project;
       posts: [Post, Post];
       scores: number[];
-      /** Detected band top edge, sampled across the band, in image pixels. */
-      bandLine: Pt[];
-      /** Where the band top meets the net's centre line; its height is the result. */
+      /** Where the band's top edge meets the centre strap; its height on the net plane is the result. */
       centerPt: Pt;
+      /** The centre model's heatmap peak. */
+      centreScore: number;
       timings: Timings;
     }
   | { ok: false; reason: string; timings: Partial<Timings> };
@@ -42,27 +44,21 @@ export async function analyze(image: ImageData, det: Detector, onStep: (label: s
     return { ok: false, reason: `ポスト（${which}）が見つかりませんでした`, timings };
   }
 
-  onStep("白帯を検出中…");
+  onStep("ネットの中央を探しています…");
   t = performance.now();
-  const found = findBand(image, posts[0], posts[1]);
-  timings.band = performance.now() - t;
-  log("白帯", found ? `検出 x=${Math.round(found.u0)}..${Math.round(found.u1)}` : "なし");
-  if (!found) return { ok: false, reason: "ネットの白帯が見つかりませんでした", timings };
-  const { bandTop, u0: x0, u1: x1 } = found;
-  const m = measure(bandTop, posts[0], posts[1]);
-  const bandLine = Array.from({ length: 129 }, (_, i) => {
-    const x = x0 + ((x1 - x0) * i) / 128;
-    return { x, y: bandTop(x) };
-  });
-  const [cx, cy] = m.toImg(SPAN / 2, m.center);
+  const { toImg, toNet } = netPlane(posts[0], posts[1]);
+  const c = await findCentre(det, image, toImg);
+  timings.centre = performance.now() - t;
+  log("ネット中央", `x=${Math.round(c.x)} y=${Math.round(c.y)} score ${c.score.toFixed(2)}`);
+  if (c.score < MIN_CENTRE) return { ok: false, reason: "ネットの中央が見つかりませんでした", timings };
   return {
     ok: true,
-    center: m.center,
-    toImg: m.toImg,
+    center: toNet(c.x, c.y)[1],
+    toImg,
     posts,
     scores,
-    bandLine,
-    centerPt: { x: cx, y: cy },
+    centerPt: { x: c.x, y: c.y },
+    centreScore: c.score,
     timings: timings as Timings,
   };
 }
