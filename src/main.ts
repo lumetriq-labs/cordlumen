@@ -21,77 +21,32 @@ const DISPLAY_W = 1600;
 // the menu. Sections carry no matching id, so the browser never scrolls to them on its own.
 const screens = [...document.querySelectorAll<HTMLElement>("[data-screen]")];
 const RESULT_HASH = "#result";
-let menuShown = false;
+/** A tab's own screen (the menu included) has been shown, so there is a history entry to go back to. */
+let tabScreenShown = false;
 
-const drawer = $<HTMLElement>("drawer");
-const drawerScrim = $<HTMLElement>("drawerScrim");
-const drawerOpenBtn = $<HTMLButtonElement>("drawerOpen");
-let drawerClosing = false;
+// The tab bar: one link per top-level screen ("#" is the menu, then "#howto" and "#install").
+const tabs = [...document.querySelectorAll<HTMLAnchorElement>("#tabs .tab")];
+const isTabScreen = (name: string) => tabs.some((t) => t.hash.slice(1) === name);
 
-function openDrawer() {
-  if (document.body.classList.contains("drawer-open") || drawerClosing) return;
-  drawer.hidden = false;
-  drawerScrim.hidden = false;
-  drawer.setAttribute("aria-hidden", "false");
-  drawerOpenBtn.setAttribute("aria-expanded", "true");
-  // Next frame so the closed transform paints before the open class starts the slide.
-  requestAnimationFrame(() => document.body.classList.add("drawer-open"));
+/** The tab a screen belongs to: its own, or the tab whose screen links to it (e.g. #tips is listed on #howto). */
+function tabOf(name: string): string {
+  if (isTabScreen(name)) return name;
+  const link = `a[href="#${CSS.escape(name)}"]`;
+  const parent = screens.find((s) => isTabScreen(s.dataset.screen ?? "") && s.querySelector(link));
+  return parent?.dataset.screen ?? "";
 }
 
-function closeDrawer() {
-  if (!document.body.classList.contains("drawer-open") || drawerClosing) return;
-  drawerClosing = true;
-  document.body.classList.remove("drawer-open");
-  drawerOpenBtn.setAttribute("aria-expanded", "false");
-  drawer.setAttribute("aria-hidden", "true");
-  const finish = (e?: TransitionEvent) => {
-    if (e && e.target !== drawer) return;
-    drawer.removeEventListener("transitionend", finish);
-    drawer.hidden = true;
-    drawerScrim.hidden = true;
-    drawerClosing = false;
-  };
-  drawer.addEventListener("transitionend", finish);
-  // Fallback if transitionend is skipped (e.g. display:none in live mode).
-  setTimeout(finish, 300);
-}
-
-drawerOpenBtn.addEventListener("click", openDrawer);
-$("drawerClose").addEventListener("click", closeDrawer);
-drawerScrim.addEventListener("click", closeDrawer);
-// Swipe left on the panel to close. Opening by edge-swipe is intentionally not wired (Safari's back gesture).
-{
-  let x0 = 0;
-  let y0 = 0;
-  let tracking = false;
-  drawer.addEventListener(
-    "touchstart",
-    (e) => {
-      const t = e.changedTouches[0];
-      if (!t) return;
-      x0 = t.clientX;
-      y0 = t.clientY;
-      tracking = true;
-    },
-    { passive: true },
-  );
-  drawer.addEventListener(
-    "touchend",
-    (e) => {
-      if (!tracking) return;
-      tracking = false;
-      const t = e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - x0;
-      const dy = t.clientY - y0;
-      if (dx < -56 && Math.abs(dx) > Math.abs(dy) * 1.2) closeDrawer();
-    },
-    { passive: true },
-  );
-}
+// The menu's tab: a plain "#" link would leave a stray "#" in the address, so go to the bare address instead.
+tabs
+  .find((t) => t.hash === "")
+  ?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!location.hash) return;
+    history.pushState(null, "", location.pathname + location.search);
+    showScreen();
+  });
 
 function showScreen() {
-  closeDrawer();
   const name = location.hash.slice(1);
   let found = false;
   for (const s of screens) {
@@ -99,7 +54,12 @@ function showScreen() {
     found ||= !s.hidden;
   }
   menu.hidden = found;
-  menuShown ||= !found;
+  const tab = found ? tabOf(name) : "";
+  for (const t of tabs) {
+    if (t.hash.slice(1) === tab) t.setAttribute("aria-current", "page");
+    else t.removeAttribute("aria-current");
+  }
+  tabScreenShown ||= !found || isTabScreen(name);
   scrollTo(0, 0);
 }
 
@@ -109,17 +69,19 @@ function openResult() {
   showScreen();
 }
 
-/** Back to the menu; when a screen was opened directly (no menu entry behind it), stay on the site. */
+/** Back to where the screen was opened from; when it was opened directly (nothing of this site behind it), go to
+ *  its tab's own screen instead. */
 function goBack() {
-  if (menuShown) {
+  if (tabScreenShown) {
     history.back();
   } else {
-    history.replaceState(null, "", location.pathname + location.search);
+    const tab = tabOf(location.hash.slice(1));
+    history.replaceState(null, "", tab ? `#${tab}` : location.pathname + location.search);
     showScreen();
   }
 }
 
-// A reload on #result has no photo to show; #help was removed when the slide-in menu replaced that screen.
+// A reload on #result has no photo to show; #help is a screen that no longer exists.
 if (location.hash === RESULT_HASH || location.hash === "#help") {
   history.replaceState(null, "", location.pathname + location.search);
 }
@@ -259,10 +221,6 @@ interface LiveSession {
 let live: LiveSession | null = null;
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-// Rest between rounds so the phone is not kept at full load (heat, battery, memory clean-up).
-const LIVE_REST_MS = 100;
-
 /** Stops the camera at once; the loop ends at its next check. */
 function stopLive() {
   if (!live) return;
@@ -278,7 +236,6 @@ function stopLive() {
 async function startLive() {
   const session: LiveSession = { stop: false };
   live = session;
-  closeDrawer();
   document.body.classList.add("live-on");
   scrollTo(0, 0);
   liveHint.hidden = false;
@@ -332,7 +289,9 @@ async function startLive() {
         ["カメラ", `${w} × ${h}`],
         ["1 回の判定", sec(ms)],
       ]);
-      await sleep(LIVE_REST_MS);
+      // One repaint between rounds (about 16 ms; it was a 0.1 s rest until 2026-12-07): the result is shown, taps on
+      // the stop button are handled and the camera has a newer frame before the next round starts.
+      await nextFrame();
     }
   } catch (err) {
     if (!session.stop) {

@@ -10,9 +10,11 @@ body {
 }
 
 main {
+  /* Room at the bottom for the floating tab bar. */
+  --foot: calc(96px + env(safe-area-inset-bottom));
   max-width: 960px;
   margin: 0 auto;
-  padding: 16px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+  padding: 16px max(16px, env(safe-area-inset-right)) var(--foot) max(16px, env(safe-area-inset-left));
 }
 
 h1 {
@@ -29,8 +31,10 @@ h1 {
   --red: #ff453a;
 }
 
+/* Centred when the screen is wider than the column (a phone held sideways, e.g. back from the camera; tablet; desktop). */
 .menu {
   max-width: 560px;
+  margin: 0 auto;
 }
 
 .top {
@@ -46,23 +50,54 @@ h1 {
   font-weight: 800;
 }
 
-.menu-btn {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #2c2c2e;
-  color: #fff;
-  cursor: pointer;
-}
-
 .actions {
   display: grid;
   gap: 12px;
   margin-top: 20px;
+}
+
+/* A phone held sideways (e.g. back from the camera): two panes filling the screen, the title and texts on the left,
+   the two actions on the right, centred vertically in the space above the tab bar (16px is main's top padding). */
+@media (orientation: landscape) and (max-height: 500px) {
+  main {
+    --foot: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .menu {
+    box-sizing: border-box;
+    max-width: none;
+    min-height: calc(100dvh - 16px - var(--foot));
+    margin: 0;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "top actions" "tag actions" "foot actions";
+    column-gap: 44px;
+    align-content: center;
+  }
+
+  .menu .top {
+    grid-area: top;
+    margin-top: 0;
+  }
+
+  .menu .tagline {
+    grid-area: tag;
+  }
+
+  .menu .list-foot {
+    grid-area: foot;
+  }
+
+  .menu .actions {
+    grid-area: actions;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .menu .menu-error {
+    grid-column: 1 / -1;
+  }
 }
 
 .btn {
@@ -88,67 +123,130 @@ h1 {
   background: #2c2c2e;
 }
 
-.btn:active,
-.menu-btn:active {
+.btn:active {
   opacity: 0.7;
 }
 
-/* Left slide-in menu. Opened only by the 3-line button (not by an edge swipe; that would fight Safari's back gesture). */
-.drawer-scrim {
+/* Tab bar in the style of iOS 26: a glass capsule floating over the content at the bottom of the screen. CSS only:
+   what is behind it is blurred and lightly tinted, with a highlight along the edge. */
+.tabs {
   position: fixed;
-  inset: 0;
-  z-index: 20;
-  background: rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-
-.drawer {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 21;
-  width: min(320px, 86vw);
-  padding: max(12px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 5;
+  transform: translateX(-50%);
   box-sizing: border-box;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: #111;
-  transform: translateX(-105%);
-  transition: transform 0.22s ease;
-  -webkit-overflow-scrolling: touch;
-}
-
-.drawer-head {
+  width: min(100% - 40px, 420px);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.tabs .tab {
+  flex: 1;
+  min-height: 54px;
+  border-radius: 999px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  color: #f2f2f7;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* `display: grid` above would otherwise show a tab that carries `hidden` (the install tab once installed). */
+.tabs .tab[hidden] {
+  display: none;
+}
+
+.tabs .tab[aria-current] {
+  color: var(--blue);
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.tabs .tab:active {
+  opacity: 0.7;
+}
+
+.tabs svg {
+  width: 25px;
+  height: 25px;
+  fill: currentColor;
+}
+
+/* A phone held sideways: a small bar hugging its tabs, the icon beside the label. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tabs {
+    width: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .tabs .tab {
+    flex: none;
+    min-height: 40px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+
+  .tabs svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+body.live-on .tabs {
+  display: none;
+}
+
+/* Large title of a tab's own screen. */
+.tab-title {
+  margin: 8px 4px 16px;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+/* Drawings on the explanation pages: one or two pictures side by side, a caption under each. */
+.fig-defs {
+  position: absolute;
+}
+
+.fig {
+  max-width: 420px;
+  margin: 10px 0 6px;
+}
+
+.fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fig figcaption {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
-  margin: 0 4px 4px;
-}
-
-.drawer-title {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-body.drawer-open {
-  overflow: hidden;
-}
-
-body.drawer-open .drawer-scrim {
-  opacity: 1;
-}
-
-body.drawer-open .drawer {
-  transform: translateX(0);
-}
-
-body.live-on .drawer,
-body.live-on .drawer-scrim {
-  display: none !important;
+  margin-top: 2px;
+  color: #aeaeb2;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .btn input {
@@ -741,6 +839,13 @@ canvas {
   color: #777;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+/* A narrow screen held upright: the tab bar spans the bottom, so the build label sits above it. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .build {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px);
+  }
 }
 
 .timings {

@@ -10,15 +10,62 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
+    <!-- Parts shared by the drawings on the explanation pages (each drawing places them with <use>). Kept outside
+         the screens, because a part inside a hidden screen cannot be referenced reliably.
+         A "shot" is 144 x 84: what the camera sees. A "court" is 144 x 84: half a court from above, net at the top
+         (4.6 px per metre: baseline 11.9 m from the net, service line 6.4 m, doubles width 11 m). -->
+    <svg class="fig-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <clipPath id="fig-clip"><rect width="144" height="84" rx="9" /></clipPath>
+        <rect id="fig-frame" width="144" height="84" rx="9" fill="none" stroke="#8e8e93" stroke-width="1.5" />
+        <g id="fig-bg">
+          <rect width="144" height="84" fill="#20242b" />
+          <rect y="54" width="144" height="30" fill="#2c5a3c" />
+        </g>
+        <!-- Net with its white band and centre strap, and the two posts. -->
+        <g id="fig-scene">
+          <path d="M22 31 Q72 37 122 31 L122 60 L22 60 Z" fill="rgba(255,255,255,0.16)" />
+          <path d="M22 31 Q72 37 122 31" fill="none" stroke="#fff" stroke-width="2.5" />
+          <line x1="72" y1="35" x2="72" y2="60" stroke="#fff" stroke-width="2" />
+          <line x1="22" y1="27" x2="22" y2="62" stroke="#d1d1d6" stroke-width="4" stroke-linecap="round" />
+          <line x1="122" y1="27" x2="122" y2="62" stroke="#d1d1d6" stroke-width="4" stroke-linecap="round" />
+        </g>
+        <!-- A person; the origin is at the feet. -->
+        <g id="fig-person" fill="#ff9f0a">
+          <circle cy="-43" r="4.5" />
+          <rect x="-5.500" y="-37" width="11" height="37" rx="4.500" />
+        </g>
+        <g id="fig-court">
+          <rect width="144" height="84" fill="#20242b" />
+          <rect x="46.750" y="18" width="50.500" height="54.700" fill="#2c5a3c" />
+          <path d="M46.750 18 V72.700 H97.250 V18 M53.050 18 V72.700 M90.950 18 V72.700 M53.050 47.400 H90.950 M72 18 V47.400" fill="none" stroke="rgba(255,255,255,0.7)" />
+          <line x1="42.500" y1="18" x2="101.500" y2="18" stroke="#fff" stroke-width="2.5" />
+          <circle cx="42.500" cy="18" r="2.500" fill="#d1d1d6" />
+          <circle cx="101.500" cy="18" r="2.500" fill="#d1d1d6" />
+        </g>
+        <!-- Where the camera stands on a court. -->
+        <circle id="fig-cam" r="4.500" fill="#0a84ff" stroke="#fff" stroke-width="1.5" />
+        <!-- Marks: good, bad, possible but less accurate. The origin is at the centre. -->
+        <g id="fig-ok">
+          <circle r="8" fill="#30d158" />
+          <path d="M-4 0.400 l2.900 2.900 l5 -5.600" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <g id="fig-ng">
+          <circle r="8" fill="#ff453a" />
+          <path d="M-3.200 -3.200 l6.400 6.400 M3.200 -3.200 l-6.400 6.400" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" />
+        </g>
+        <g id="fig-warn">
+          <circle r="8" fill="#ffd60a" />
+          <path d="M0 -4.200 l4.200 7 h-8.400 z" fill="none" stroke="#000" stroke-width="1.800" stroke-linejoin="round" />
+        </g>
+      </defs>
+    </svg>
     <main>
       <nav id="menu" class="menu">
         <header class="top">
-          <button id="drawerOpen" class="menu-btn" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="drawer">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" /></svg>
-          </button>
           <h1 class="app-title">cordlumen</h1>
         </header>
-        <p class="tagline">テニスネット中央の高さが 91.4 cm になっているかを、カメラや写真から判定します。</p>
+        <p class="tagline">ネットの高さ、カメラでチェック。</p>
         <div class="actions">
           <button id="live" class="btn primary" type="button">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" /></svg>
@@ -34,15 +81,9 @@
         <p class="list-foot">※ 判定は写真から推定した目安です。正確な高さはメジャーで確かめてください。</p>
       </nav>
 
-      <div id="drawerScrim" class="drawer-scrim" hidden></div>
-      <aside id="drawer" class="drawer" hidden aria-hidden="true">
-        <header class="drawer-head">
-          <h2 class="drawer-title">メニュー</h2>
-          <button id="drawerClose" class="menu-btn" type="button" aria-label="閉じる">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 13 11l5.3 5.3-1.4 1.4L11.6 12.4 6.3 17.7 4.9 16.3 10.2 11 4.9 5.7 6.3 4.3l5.3 5.3 5.3-5.3z" /></svg>
-          </button>
-        </header>
-        <h2 class="list-head">測るとき</h2>
+      <!-- The screen of the 使い方 tab. The screens it links to count as part of that tab (see tabOf in main.ts). -->
+      <section class="page" data-screen="howto" hidden>
+        <h1 class="tab-title">使い方</h1>
         <div class="list">
           <a class="item" href="#legend"><span class="ico orange">!</span>判定の見かた<span class="chev" aria-hidden="true">›</span></a>
           <a class="item" href="#tips"><span class="ico blue">?</span>精度が出やすい撮り方<span class="chev" aria-hidden="true">›</span></a>
@@ -50,11 +91,10 @@
         </div>
         <h2 class="list-head">そのほか</h2>
         <div class="list">
-          <a id="installRow" class="item" href="#install"><span class="ico blue">＋</span>ホーム画面に追加<span class="chev" aria-hidden="true">›</span></a>
           <a class="item" href="#privacy"><span class="ico gray">i</span>写真の扱い<span class="chev" aria-hidden="true">›</span></a>
           <a class="item" href="#terms"><span class="ico gray">※</span>ご利用にあたって<span class="chev" aria-hidden="true">›</span></a>
         </div>
-      </aside>
+      </section>
       <video id="cam" playsinline muted hidden></video>
       <p id="liveHint" class="live-hint" hidden>横向きに構えて、両方のポストを上の端から根元まで入れてください。</p>
       <div class="live-frame" aria-hidden="true"></div>
@@ -82,10 +122,39 @@
           <p>ネット中央の高さは、ルールで <strong>91.4 cm</strong> と決まっています（ITF テニス規則 第1条）。</p>
           <ul class="legend">
             <li><span class="mark ok">ぴったり</span>91.4 cm との差が 1 cm 以内</li>
-            <li><span class="mark near">低い／高い</span>差が 3 cm 以内</li>
+            <li><span class="mark near">低い／高い</span>差が 1〜3 cm</li>
             <li><span class="mark far">低い／高い</span>差が 3 cm より大きい</li>
           </ul>
-          <p>写真の上には、91.4 cm の高さを帯で重ねて表示します。白帯がその帯からどれだけずれているかで、どちらに直せばよいかが分かります。</p>
+          <p>写真の上には、3 つの印を重ねて表示します。</p>
+          <figure class="fig">
+            <svg viewBox="0 0 320 124" role="img" aria-label="ネットの写真に重なる 3 つの印。白帯に沿った色のついた帯、ネット中央のピンクの十字、両方のポストに沿った水色の線と上下の点。">
+              <clipPath id="fig-clip-wide"><rect width="304" height="112" rx="9" /></clipPath>
+              <g transform="translate(8 6)">
+                <g clip-path="url(#fig-clip-wide)">
+                  <rect width="304" height="112" fill="#20242b" />
+                  <rect y="78" width="304" height="34" fill="#2c5a3c" />
+                  <use href="#fig-scene" transform="translate(30 -14) scale(1.7)" />
+                  <!-- The band at 91.4 cm, here lying on the white band (the height is right). -->
+                  <path d="M67.4 41.2 Q152.4 51.4 237.4 41.2" fill="none" stroke="rgba(40,200,80,0.65)" stroke-width="6" />
+                  <!-- The centre whose height is measured. -->
+                  <path d="M144.4 43.8 H160.4 M152.4 35.8 V51.8" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="4.5" />
+                  <path d="M144.4 43.8 H160.4 M152.4 35.8 V51.8" fill="none" stroke="#ff40ff" stroke-width="2.2" />
+                  <!-- The posts that were found: top and base. -->
+                  <g stroke="#3cd2ff" stroke-width="2.2" fill="#3cd2ff">
+                    <path d="M67.4 31.9 V91.4 M237.4 31.9 V91.4" />
+                    <circle cx="67.4" cy="31.9" r="3.6" /><circle cx="67.4" cy="91.4" r="3.6" />
+                    <circle cx="237.4" cy="31.9" r="3.6" /><circle cx="237.4" cy="91.4" r="3.6" />
+                  </g>
+                </g>
+                <rect width="304" height="112" rx="9" fill="none" stroke="#8e8e93" stroke-width="1.5" />
+              </g>
+            </svg>
+          </figure>
+          <ul>
+            <li><strong>色のついた帯</strong>：91.4 cm の高さです。ネットの白帯がこの帯に重なっていれば合っています。白帯が帯より下なら低く、上なら高くなっています。</li>
+            <li><strong>ピンクの十字</strong>：高さを測ったネットの中央です。</li>
+            <li><strong>水色の線と点</strong>：見つけたポストの上端と根元です。</li>
+          </ul>
         </div>
       </section>
 
@@ -96,10 +165,86 @@
         </header>
         <div class="doc">
           <ul>
-            <li><strong>両方のポストを、上の端から根元まで全部写す。</strong>どこかが人や物で隠れていると、精度が大きく下がります。</li>
-            <li><strong>ポストのそばに人がいないときに撮る。</strong>人がポストの横に立っていると、ポストや白帯を見まちがえやすくなります。</li>
-            <li><strong>ネットから 9 m くらい離れて撮る。</strong>ベースラインのあたりが目安です。近すぎると精度が下がります。</li>
-            <li><strong>なるべく正面寄りから撮る。</strong>斜めからでも測れますが、正面寄りのほうが精度が出やすくなります。</li>
+            <li>
+              <strong>両方のポストを、上の端から根元まで全部写す。</strong>どこかが人や物で隠れていると、精度が大きく下がります。
+              <figure class="fig">
+                <svg viewBox="0 0 320 96" role="img" aria-label="良い例：両方のポストが全部入っている。悪い例：片方のポストが画面の端で切れている。">
+                  <g transform="translate(8 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ok" x="131" y="13" />
+                  </g>
+                  <g transform="translate(168 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" x="40" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ng" x="131" y="13" />
+                  </g>
+                </svg>
+                <figcaption><span>両方とも全部入っている</span><span>片方が切れている</span></figcaption>
+              </figure>
+            </li>
+            <li>
+              <strong>ポストに人や物が重ならない位置から撮る。</strong>人、審判台、ボールかごなどがポストに重なったりすぐ横にあると、それをポストと見まちがえることがあります。
+              <figure class="fig">
+                <svg viewBox="0 0 320 96" role="img" aria-label="良い例：ポストのまわりに何もない。悪い例：人がポストに重なっている。">
+                  <g transform="translate(8 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ok" x="131" y="13" />
+                  </g>
+                  <g transform="translate(168 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" /><use href="#fig-person" x="18" y="67" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ng" x="131" y="13" />
+                  </g>
+                </svg>
+                <figcaption><span>まわりに何もない</span><span>人が重なっている</span></figcaption>
+              </figure>
+            </li>
+            <li>
+              <strong>ベースラインのあたりから撮る。</strong>ネットから約 12 m です。近すぎると精度が下がります。
+              <figure class="fig">
+                <svg viewBox="0 0 320 96" role="img" aria-label="コートを上から見た図。良い例：ベースラインのあたりに立つ。悪い例：ネットに近すぎる。">
+                  <g transform="translate(8 6)">
+                    <g clip-path="url(#fig-clip)">
+                      <use href="#fig-court" />
+                      <path d="M72 75 L42.5 18 H101.5 Z" fill="rgba(10,132,255,0.25)" />
+                      <use href="#fig-cam" x="72" y="75" />
+                    </g>
+                    <use href="#fig-frame" /><use href="#fig-ok" x="131" y="13" />
+                  </g>
+                  <g transform="translate(168 6)">
+                    <g clip-path="url(#fig-clip)">
+                      <use href="#fig-court" />
+                      <path d="M72 44 L42.5 18 H101.5 Z" fill="rgba(10,132,255,0.25)" />
+                      <use href="#fig-cam" x="72" y="44" />
+                    </g>
+                    <use href="#fig-frame" /><use href="#fig-ng" x="131" y="13" />
+                  </g>
+                </svg>
+                <figcaption><span>ベースラインのあたり</span><span>近すぎる</span></figcaption>
+              </figure>
+            </li>
+            <li>
+              <strong>なるべく正面寄りから撮る。</strong>斜めからでも測れますが、正面寄りのほうが精度が出やすくなります。
+              <figure class="fig">
+                <svg viewBox="0 0 320 96" role="img" aria-label="コートを上から見た図。良い例：ネットの正面寄りに立つ。精度が出にくい例：コートの横から斜めに撮る。">
+                  <g transform="translate(8 6)">
+                    <g clip-path="url(#fig-clip)">
+                      <use href="#fig-court" />
+                      <path d="M72 75 L42.5 18 H101.5 Z" fill="rgba(10,132,255,0.25)" />
+                      <use href="#fig-cam" x="72" y="75" />
+                    </g>
+                    <use href="#fig-frame" /><use href="#fig-ok" x="131" y="13" />
+                  </g>
+                  <g transform="translate(168 6)">
+                    <g clip-path="url(#fig-clip)">
+                      <use href="#fig-court" />
+                      <path d="M122 66 L42.5 18 H101.5 Z" fill="rgba(10,132,255,0.25)" />
+                      <use href="#fig-cam" x="122" y="66" />
+                    </g>
+                    <use href="#fig-frame" /><use href="#fig-warn" x="131" y="13" />
+                  </g>
+                </svg>
+                <figcaption><span>正面寄り</span><span>斜め（精度は出にくい）</span></figcaption>
+              </figure>
+            </li>
           </ul>
           <p>カメラの高さは、ふつうに立って構える高さで大丈夫です。</p>
         </div>
@@ -112,8 +257,38 @@
         </header>
         <div class="doc">
           <ul>
-            <li><strong>「ポストが見つかりませんでした」</strong>：ポストが写真の端で切れていないか、人や物で隠れていないかを確かめて、撮り直してください。</li>
-            <li><strong>「ネットの中央が見つかりませんでした」</strong>：ネット中央の白帯とセンターストラップが、人や物に隠れていたり影や逆光で見えにくいと、見つけられないことがあります。向きや時間を変えて撮り直してください。</li>
+            <li>
+              <strong>「ポストが見つかりませんでした」</strong>：ポストが写真の端で切れていないか、人や物で隠れていないかを確かめて、撮り直してください。
+              <figure class="fig">
+                <svg viewBox="0 0 320 96" role="img" aria-label="悪い例 2 つ：片方のポストが画面の端で切れている。人がポストに重なっている。">
+                  <g transform="translate(8 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" x="40" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ng" x="131" y="13" />
+                  </g>
+                  <g transform="translate(168 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" /><use href="#fig-person" x="18" y="67" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ng" x="131" y="13" />
+                  </g>
+                </svg>
+                <figcaption><span>端で切れている</span><span>人や物で隠れている</span></figcaption>
+              </figure>
+            </li>
+            <li>
+              <strong>「ネットの中央が見つかりませんでした」</strong>：ネット中央の白帯とセンターストラップが、人や物に隠れていたり影や逆光で見えにくいと、見つけられないことがあります。向きや時間を変えて撮り直してください。
+              <figure class="fig">
+                <svg viewBox="0 0 320 96" role="img" aria-label="良い例：ネットの中央が見えている。悪い例：人がネットの中央の前に立って隠している。">
+                  <g transform="translate(8 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ok" x="131" y="13" />
+                  </g>
+                  <g transform="translate(168 6)">
+                    <g clip-path="url(#fig-clip)"><use href="#fig-bg" /><use href="#fig-scene" /><use href="#fig-person" x="72" y="69" /></g>
+                    <use href="#fig-frame" /><use href="#fig-ng" x="131" y="13" />
+                  </g>
+                </svg>
+                <figcaption><span>中央が見えている</span><span>中央が人で隠れている</span></figcaption>
+              </figure>
+            </li>
           </ul>
         </div>
       </section>
@@ -128,11 +303,9 @@
         </div>
       </section>
 
+      <!-- The screen of the ホームに追加 tab. -->
       <section class="page" data-screen="install" hidden>
-        <header class="nav">
-          <button class="nav-back" type="button">‹ 戻る</button>
-          <h1 class="nav-title">ホーム画面に追加</h1>
-        </header>
+        <h1 class="tab-title">ホーム画面に追加</h1>
         <div class="doc">
           <h2>アプリのように使えます</h2>
           <ul class="benefits">
@@ -195,6 +368,23 @@
         </div>
       </section>
     </main>
+    <!-- Tab bar. Icons: Material Icons (round) by Google, Apache License 2.0, taken from the npm package
+         @material-design-icons/svg 0.14.15: straighten, help, add_box. -->
+    <nav id="tabs" class="tabs" aria-label="画面の切り替え">
+      <a class="tab" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 10H4c-.55 0-1-.45-1-1V9c0-.55.45-1 1-1h1v3c0 .55.45 1 1 1s1-.45 1-1V8h2v3c0 .55.45 1 1 1s1-.45 1-1V8h2v3c0 .55.45 1 1 1s1-.45 1-1V8h2v3c0 .55.45 1 1 1s1-.45 1-1V8h1c.55 0 1 .45 1 1v6c0 .55-.45 1-1 1z" /></svg>
+        測る
+      </a>
+      <a class="tab" href="#howto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92c-.5.51-.86.97-1.04 1.69-.08.32-.13.68-.13 1.14h-2v-.5a3.997 3.997 0 0 1 1.17-2.83l1.24-1.26c.46-.44.68-1.1.55-1.8a1.99 1.99 0 0 0-1.39-1.53c-1.11-.31-2.14.32-2.47 1.27-.12.37-.43.65-.82.65h-.3C8.4 9 8 8.44 8.16 7.88a4.008 4.008 0 0 1 3.23-2.83c1.52-.24 2.97.55 3.87 1.8 1.18 1.63.83 3.38-.19 4.4z" /></svg>
+        使い方
+      </a>
+      <!-- Hidden once the app is opened from the home screen (install.ts). -->
+      <a id="installTab" class="tab" href="#install">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 10h-3v3c0 .55-.45 1-1 1s-1-.45-1-1v-3H8c-.55 0-1-.45-1-1s.45-1 1-1h3V8c0-.55.45-1 1-1s1 .45 1 1v3h3c.55 0 1 .45 1 1s-.45 1-1 1z" /></svg>
+        ホームに追加
+      </a>
+    </nav>
     <footer id="build" class="build"></footer>
     <script type="module" src="./src/main.ts"></script>
   </body>

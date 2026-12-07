@@ -27,7 +27,7 @@ export function setupInstall(): void {
   if (!isIOS()) android.after(ios);
   if (isStandalone()) {
     showInstalled("いまはホーム画面から開いています。");
-    $("installRow").hidden = true;
+    $("installTab").hidden = true;
   }
 
   // The browser only offers this when the app can be installed and isn't yet; it can be used once.
