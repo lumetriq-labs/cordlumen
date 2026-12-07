@@ -97,7 +97,8 @@ setupInstall();
 void logEnvironment();
 
 // Temporary (2026-12-07): viewport numbers under the build label, to find out why the home-screen app
-// sits 44 pt too high after landscape → portrait. Remove once the numbers are in.
+// sits 44 pt too high after landscape → portrait. Remove once the numbers are in, `strayScrollFixes` included.
+let strayScrollFixes = 0;
 {
   const probe = document.body.appendChild(document.createElement("div"));
   probe.style.cssText =
@@ -113,7 +114,7 @@ void logEnvironment();
       `${__BUILD_ID__} · ${__BUILD_TIME__}\n` +
       `in ${innerWidth}x${innerHeight} cl ${root.clientHeight} sc ${screen.width}x${screen.height}\n` +
       `sy ${n(scrollY)} sh ${root.scrollHeight} vv ${vv ? `${n(vv.height)}/${n(vv.offsetTop)}` : "-"}\n` +
-      `sat ${n(parseFloat(pad.paddingTop))} sab ${n(parseFloat(pad.paddingBottom))} main ${n(mainTop)}`;
+      `sat ${n(parseFloat(pad.paddingTop))} sab ${n(parseFloat(pad.paddingBottom))} main ${n(mainTop)} fix ${strayScrollFixes}`;
   };
   showViewport();
   setInterval(showViewport, 500);
@@ -336,7 +337,18 @@ liveBtn.addEventListener("click", () => {
 liveStopBtn.addEventListener("click", stopLive);
 document.addEventListener("visibilitychange", () => document.hidden && stopLive());
 // iOS Safari hit-tests fixed controls against a stale offset if the page is left scrolled (e.g. after rotating).
-addEventListener("resize", () => live && scrollTo(0, 0));
+// The home-screen app also leaves a page too short to scroll pushed up by the status bar's height after
+// landscape → portrait (measured 2026-12-07 on an iPhone: scrollY 44 while scrollHeight equals clientHeight).
+function undoStrayScroll(): void {
+  const root = document.documentElement;
+  const stray = scrollY !== 0 && root.scrollHeight <= root.clientHeight;
+  if (stray) strayScrollFixes++;
+  if (live || stray) scrollTo(0, 0);
+}
+addEventListener("resize", () => {
+  undoStrayScroll();
+  setTimeout(undoStrayScroll, 300);
+});
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files?.[0];
