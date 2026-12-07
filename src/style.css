@@ -63,7 +63,8 @@ h1 {
     --foot: calc(64px + env(safe-area-inset-bottom));
   }
 
-  .menu {
+  /* Not while another screen is open: `display: grid` would show the menu although it carries `hidden`. */
+  .menu:not([hidden]) {
     box-sizing: border-box;
     max-width: none;
     min-height: calc(100dvh - 16px - var(--foot));
