@@ -499,32 +499,171 @@ body.live-on .tabs {
   margin: 4px 0;
 }
 
-.doc ul.legend {
-  list-style: none;
+/* Explanation pages: one card per item (title, description, drawing) instead of one card of bullets. */
+.doc.cards {
   padding: 0;
+  border-radius: 0;
+  background: none;
+  line-height: 1.6;
+}
+
+.doc.cards > ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc.cards > ul > li,
+.doc.cards > .card {
+  margin: 0;
+  padding: 16px 16px 14px;
+  border-radius: 12px;
+  background: #1c1c1e;
+}
+
+.doc.cards > .card + .card {
+  margin-top: 12px;
+}
+
+.doc .card-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Part of a title that moves to the next line as a whole, so a long title breaks between phrases. */
+.card-title .phrase {
+  display: inline-block;
+}
+
+.doc .card-desc {
+  margin: 6px 0 0;
+  color: #aeaeb2;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.doc.cards .fig {
+  margin: 14px 0 0;
+}
+
+.doc.cards .fig figcaption {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+}
+
+/* A remark under the cards. */
+.doc.cards > .foot {
+  margin: 12px 16px 0;
+  color: #8e8e93;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.doc.cards .card > p {
+  margin: 0;
+}
+
+/* Rows inside a card: the three verdicts, the three marks drawn over the photo. */
+.doc.cards .legend,
+.doc.cards .marks {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc.cards .legend li,
+.doc.cards .marks li {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #2c2c2e;
+  font-size: 0.9375rem;
+}
+
+.doc.cards .legend li:last-child,
+.doc.cards .marks li:last-child {
+  padding-bottom: 0;
 }
 
 .legend li {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
 }
 
+/* The verdict's name, in the colours of the camera screen. */
 .mark {
   flex: none;
-  width: 6.5em;
+  width: 6.4em;
+  padding: 3px 0;
+  border-radius: 999px;
+  font-size: 0.8125rem;
   font-weight: bold;
+  text-align: center;
 }
 
 .mark.ok {
-  color: #3e6;
+  color: #30d158;
+  background: rgba(48, 209, 88, 0.16);
 }
 
 .mark.near {
-  color: #fd3;
+  color: #ffd60a;
+  background: rgba(255, 214, 10, 0.14);
 }
 
 .mark.far {
-  color: #f55;
+  color: #ff453a;
+  background: rgba(255, 69, 58, 0.18);
+}
+
+/* Each mark's row starts with a small drawing of the mark itself. */
+.marks li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 12px;
+  align-items: start;
+}
+
+.marks svg {
+  display: block;
+  width: 28px;
+  height: 22px;
+  margin-top: 1px;
+}
+
+.doc .marks .card-title {
+  font-size: 0.9375rem;
+}
+
+.doc .marks .card-desc {
+  margin-top: 2px;
+  font-size: 0.875rem;
+}
+
+/* Text-only pages: rows parted by hairlines, no bullets. */
+.doc.rows {
+  padding: 2px 16px;
+}
+
+.doc.rows ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc.rows li {
+  margin: 0;
+  padding: 13px 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.doc.rows li + li {
+  border-top: 1px solid #2c2c2e;
 }
 
 .lead {

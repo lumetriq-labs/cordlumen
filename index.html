@@ -118,43 +118,70 @@
           <button class="nav-back" type="button">‹ 戻る</button>
           <h1 class="nav-title">判定の見かた</h1>
         </header>
-        <div class="doc">
-          <p>ネット中央の高さは、ルールで <strong>91.4 cm</strong> と決まっています（ITF テニス規則 第1条）。</p>
-          <ul class="legend">
-            <li><span class="mark ok">ぴったり</span>91.4 cm との差が 1 cm 以内</li>
-            <li><span class="mark near">低い／高い</span>差が 1〜3 cm</li>
-            <li><span class="mark far">低い／高い</span>差が 3 cm より大きい</li>
-          </ul>
-          <p>写真の上には、3 つの印を重ねて表示します。</p>
-          <figure class="fig">
-            <svg viewBox="0 0 320 124" role="img" aria-label="ネットの写真に重なる 3 つの印。白帯に沿った色のついた帯、ネット中央のピンクの十字、両方のポストに沿った水色の線と上下の点。">
-              <clipPath id="fig-clip-wide"><rect width="304" height="112" rx="9" /></clipPath>
-              <g transform="translate(8 6)">
-                <g clip-path="url(#fig-clip-wide)">
-                  <rect width="304" height="112" fill="#20242b" />
-                  <rect y="78" width="304" height="34" fill="#2c5a3c" />
-                  <use href="#fig-scene" transform="translate(30 -14) scale(1.7)" />
-                  <!-- The band at 91.4 cm, here lying on the white band (the height is right). -->
-                  <path d="M67.4 41.2 Q152.4 51.4 237.4 41.2" fill="none" stroke="rgba(40,200,80,0.65)" stroke-width="6" />
-                  <!-- The centre whose height is measured. -->
-                  <path d="M144.4 43.8 H160.4 M152.4 35.8 V51.8" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="4.5" />
-                  <path d="M144.4 43.8 H160.4 M152.4 35.8 V51.8" fill="none" stroke="#ff40ff" stroke-width="2.2" />
-                  <!-- The posts that were found: top and base. -->
-                  <g stroke="#3cd2ff" stroke-width="2.2" fill="#3cd2ff">
-                    <path d="M67.4 31.9 V91.4 M237.4 31.9 V91.4" />
-                    <circle cx="67.4" cy="31.9" r="3.6" /><circle cx="67.4" cy="91.4" r="3.6" />
-                    <circle cx="237.4" cy="31.9" r="3.6" /><circle cx="237.4" cy="91.4" r="3.6" />
+        <div class="doc cards">
+          <section class="card">
+            <p>ネット中央の高さは、ルールで <strong>91.4 cm</strong> と決まっています（ITF テニス規則 第1条）。</p>
+            <ul class="legend">
+              <li><span class="mark ok">ぴったり</span>91.4 cm との差が 1 cm 以内</li>
+              <li><span class="mark near">低い／高い</span>差が 1〜3 cm</li>
+              <li><span class="mark far">低い／高い</span>差が 3 cm より大きい</li>
+            </ul>
+          </section>
+          <section class="card">
+            <p>写真の上には、3 つの印を重ねて表示します。</p>
+            <figure class="fig">
+              <svg viewBox="0 0 320 124" role="img" aria-label="ネットの写真に重なる 3 つの印。白帯に沿った色のついた帯、ネット中央のピンクの十字、両方のポストに沿った水色の線と上下の点。">
+                <clipPath id="fig-clip-wide"><rect width="304" height="112" rx="9" /></clipPath>
+                <g transform="translate(8 6)">
+                  <g clip-path="url(#fig-clip-wide)">
+                    <rect width="304" height="112" fill="#20242b" />
+                    <rect y="78" width="304" height="34" fill="#2c5a3c" />
+                    <use href="#fig-scene" transform="translate(30 -14) scale(1.7)" />
+                    <!-- The band at 91.4 cm, here lying on the white band (the height is right). -->
+                    <path d="M67.4 41.2 Q152.4 51.4 237.4 41.2" fill="none" stroke="rgba(40,200,80,0.65)" stroke-width="6" />
+                    <!-- The centre whose height is measured. -->
+                    <path d="M144.4 43.8 H160.4 M152.4 35.8 V51.8" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="4.5" />
+                    <path d="M144.4 43.8 H160.4 M152.4 35.8 V51.8" fill="none" stroke="#ff40ff" stroke-width="2.2" />
+                    <!-- The posts that were found: top and base. -->
+                    <g stroke="#3cd2ff" stroke-width="2.2" fill="#3cd2ff">
+                      <path d="M67.4 31.9 V91.4 M237.4 31.9 V91.4" />
+                      <circle cx="67.4" cy="31.9" r="3.6" /><circle cx="67.4" cy="91.4" r="3.6" />
+                      <circle cx="237.4" cy="31.9" r="3.6" /><circle cx="237.4" cy="91.4" r="3.6" />
+                    </g>
                   </g>
+                  <rect width="304" height="112" rx="9" fill="none" stroke="#8e8e93" stroke-width="1.5" />
                 </g>
-                <rect width="304" height="112" rx="9" fill="none" stroke="#8e8e93" stroke-width="1.5" />
-              </g>
-            </svg>
-          </figure>
-          <ul>
-            <li><strong>色のついた帯</strong>：91.4 cm の高さです。ネットの白帯がこの帯に重なっていれば合っています。白帯が帯より下なら低く、上なら高くなっています。</li>
-            <li><strong>ピンクの十字</strong>：高さを測ったネットの中央です。</li>
-            <li><strong>水色の線と点</strong>：見つけたポストの上端と根元です。</li>
-          </ul>
+              </svg>
+            </figure>
+            <ul class="marks">
+              <li>
+                <svg viewBox="0 0 28 22" aria-hidden="true"><path d="M2 9 Q14 14 26 9" fill="none" stroke="rgba(40,200,80,0.75)" stroke-width="5" stroke-linecap="round" /></svg>
+                <div>
+                  <h2 class="card-title">色のついた帯</h2>
+                  <p class="card-desc">91.4 cm の高さです。ネットの白帯がこの帯に重なっていれば合っています。白帯が帯より下なら低く、上なら高くなっています。</p>
+                </div>
+              </li>
+              <li>
+                <svg viewBox="0 0 28 22" aria-hidden="true">
+                  <path d="M6 11 H22 M14 3 V19" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="5" />
+                  <path d="M6 11 H22 M14 3 V19" fill="none" stroke="#ff40ff" stroke-width="2.4" />
+                </svg>
+                <div>
+                  <h2 class="card-title">ピンクの十字</h2>
+                  <p class="card-desc">高さを測ったネットの中央です。</p>
+                </div>
+              </li>
+              <li>
+                <svg viewBox="0 0 28 22" aria-hidden="true">
+                  <g stroke="#3cd2ff" stroke-width="2.2" fill="#3cd2ff"><path d="M14 4 V18" /><circle cx="14" cy="4" r="3" /><circle cx="14" cy="18" r="3" /></g>
+                </svg>
+                <div>
+                  <h2 class="card-title">水色の線と点</h2>
+                  <p class="card-desc">見つけたポストの上端と根元です。</p>
+                </div>
+              </li>
+            </ul>
+          </section>
         </div>
       </section>
 
@@ -163,10 +190,11 @@
           <button class="nav-back" type="button">‹ 戻る</button>
           <h1 class="nav-title">精度が出やすい撮り方</h1>
         </header>
-        <div class="doc">
+        <div class="doc cards">
           <ul>
             <li>
-              <strong>両方のポストを、上の端から根元まで全部写す。</strong>どこかが人や物で隠れていると、精度が大きく下がります。
+              <h2 class="card-title">両方のポストを、<span class="phrase">上の端から根元まで全部写す</span></h2>
+              <p class="card-desc">どこかが人や物で隠れていると、精度が大きく下がります。</p>
               <figure class="fig">
                 <svg viewBox="0 0 320 96" role="img" aria-label="良い例：両方のポストが全部入っている。悪い例：片方のポストが画面の端で切れている。">
                   <g transform="translate(8 6)">
@@ -182,7 +210,8 @@
               </figure>
             </li>
             <li>
-              <strong>ポストに人や物が重ならない位置から撮る。</strong>人、審判台、ボールかごなどがポストに重なったりすぐ横にあると、それをポストと見まちがえることがあります。
+              <h2 class="card-title">ポストに人や物が<span class="phrase">重ならない位置から撮る</span></h2>
+              <p class="card-desc">人、審判台、ボールかごなどがポストに重なったりすぐ横にあると、それをポストと見まちがえることがあります。</p>
               <figure class="fig">
                 <svg viewBox="0 0 320 96" role="img" aria-label="良い例：ポストのまわりに何もない。悪い例：人がポストに重なっている。">
                   <g transform="translate(8 6)">
@@ -198,7 +227,8 @@
               </figure>
             </li>
             <li>
-              <strong>ベースラインのあたりから撮る。</strong>ネットから約 12 m です。近すぎると精度が下がります。
+              <h2 class="card-title">ベースラインのあたりから撮る</h2>
+              <p class="card-desc">ネットから約 12 m です。近すぎると精度が下がります。</p>
               <figure class="fig">
                 <svg viewBox="0 0 320 96" role="img" aria-label="コートを上から見た図。良い例：ベースラインのあたりに立つ。悪い例：ネットに近すぎる。">
                   <g transform="translate(8 6)">
@@ -222,7 +252,8 @@
               </figure>
             </li>
             <li>
-              <strong>なるべく正面寄りから撮る。</strong>斜めからでも測れますが、正面寄りのほうが精度が出やすくなります。
+              <h2 class="card-title">なるべく正面寄りから撮る</h2>
+              <p class="card-desc">斜めからでも測れますが、正面寄りのほうが精度が出やすくなります。</p>
               <figure class="fig">
                 <svg viewBox="0 0 320 96" role="img" aria-label="コートを上から見た図。良い例：ネットの正面寄りに立つ。精度が出にくい例：コートの横から斜めに撮る。">
                   <g transform="translate(8 6)">
@@ -246,7 +277,7 @@
               </figure>
             </li>
           </ul>
-          <p>カメラの高さは、ふつうに立って構える高さで大丈夫です。</p>
+          <p class="foot">カメラの高さは、ふつうに立って構える高さで大丈夫です。</p>
         </div>
       </section>
 
@@ -255,10 +286,11 @@
           <button class="nav-back" type="button">‹ 戻る</button>
           <h1 class="nav-title">測れなかったとき</h1>
         </header>
-        <div class="doc">
+        <div class="doc cards">
           <ul>
             <li>
-              <strong>「ポストが見つかりませんでした」</strong>：ポストが写真の端で切れていないか、人や物で隠れていないかを確かめて、撮り直してください。
+              <h2 class="card-title">「ポストが見つかりませんでした」</h2>
+              <p class="card-desc">ポストが写真の端で切れていないか、人や物で隠れていないかを確かめて、撮り直してください。</p>
               <figure class="fig">
                 <svg viewBox="0 0 320 96" role="img" aria-label="悪い例 2 つ：片方のポストが画面の端で切れている。人がポストに重なっている。">
                   <g transform="translate(8 6)">
@@ -274,7 +306,8 @@
               </figure>
             </li>
             <li>
-              <strong>「ネットの中央が見つかりませんでした」</strong>：ネット中央の白帯とセンターストラップが、人や物に隠れていたり影や逆光で見えにくいと、見つけられないことがあります。向きや時間を変えて撮り直してください。
+              <h2 class="card-title">「ネットの中央が<span class="phrase">見つかりませんでした」</span></h2>
+              <p class="card-desc">ネット中央の白帯とセンターストラップが、人や物に隠れていたり影や逆光で見えにくいと、見つけられないことがあります。向きや時間を変えて撮り直してください。</p>
               <figure class="fig">
                 <svg viewBox="0 0 320 96" role="img" aria-label="良い例：ネットの中央が見えている。悪い例：人がネットの中央の前に立って隠している。">
                   <g transform="translate(8 6)">
@@ -359,7 +392,7 @@
           <button class="nav-back" type="button">‹ 戻る</button>
           <h1 class="nav-title">ご利用にあたって</h1>
         </header>
-        <div class="doc">
+        <div class="doc rows">
           <ul>
             <li>判定は写真から推定した目安です。写り方によっては、数 cm 以上ずれることがあります。</li>
             <li>試合や大会で正確な高さが必要なときは、メジャーなどで実際に測って確かめてください。</li>
