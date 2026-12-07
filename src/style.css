@@ -840,6 +840,9 @@ canvas {
   color: #777;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+  /* Temporary (2026-12-07): the label carries several lines of viewport numbers. */
+  white-space: pre;
+  text-align: right;
 }
 
 /* A narrow screen held upright: the tab bar spans the bottom, so the build label sits above it. */

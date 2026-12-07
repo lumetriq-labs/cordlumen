@@ -95,6 +95,29 @@ $("build").textContent = `${__BUILD_ID__} · ${__BUILD_TIME__}`;
 watchForUpdates();
 setupInstall();
 void logEnvironment();
+
+// Temporary (2026-12-07): viewport numbers under the build label, to find out why the home-screen app
+// sits 44 pt too high after landscape → portrait. Remove once the numbers are in.
+{
+  const probe = document.body.appendChild(document.createElement("div"));
+  probe.style.cssText =
+    "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;" +
+    "padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)";
+  const n = Math.round;
+  const showViewport = (): void => {
+    const pad = getComputedStyle(probe);
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const mainTop = document.querySelector("main")?.getBoundingClientRect().top ?? NaN;
+    $("build").textContent =
+      `${__BUILD_ID__} · ${__BUILD_TIME__}\n` +
+      `in ${innerWidth}x${innerHeight} cl ${root.clientHeight} sc ${screen.width}x${screen.height}\n` +
+      `sy ${n(scrollY)} sh ${root.scrollHeight} vv ${vv ? `${n(vv.height)}/${n(vv.offsetTop)}` : "-"}\n` +
+      `sat ${n(parseFloat(pad.paddingTop))} sab ${n(parseFloat(pad.paddingBottom))} main ${n(mainTop)}`;
+  };
+  showViewport();
+  setInterval(showViewport, 500);
+}
 addEventListener("error", (e) => log("error", e.message));
 addEventListener("unhandledrejection", (e) => log("unhandledrejection", e.reason));
 
